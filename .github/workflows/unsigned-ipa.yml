@@ -10,11 +10,7 @@ on:
 permissions:
   contents: write
 
-# Keep only the newest requested build; older queued/running builds are cancelled.
-concurrency:
-  group: eqapp-unsigned-ipa-main
-  cancel-in-progress: false
-
+# Let GitHub queue each build normally; do not replace older pending builds.
 jobs:
   build-unsigned-ipa:
     runs-on: macos-latest
