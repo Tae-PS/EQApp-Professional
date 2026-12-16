@@ -1,0 +1,71 @@
+name: EQApp - Unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "EQApp-v3.2-Final-Rechecked-Source.zip"
+      - ".github/workflows/unsigned-ipa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-unsigned-ipa:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source package
+        uses: actions/checkout@v4
+
+      - name: Verify source archive exists
+        run: |
+          test -f EQApp-v3.2-Final-Rechecked-Source.zip
+          shasum -a 256 EQApp-v3.2-Final-Rechecked-Source.zip
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Extract source
+        run: |
+          unzip -q EQApp-v3.2-Final-Rechecked-Source.zip -d source
+          test -f source/EQApp-v3.2-Professional-Integrated/project.yml
+          echo "SOURCE_DIR=$GITHUB_WORKSPACE/source/EQApp-v3.2-Professional-Integrated" >> "$GITHUB_ENV"
+
+      - name: Generate Xcode project
+        working-directory: ${{ env.SOURCE_DIR }}
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app
+        working-directory: ${{ env.SOURCE_DIR }}
+        run: |
+          xcodebuild \
+            -project EQApp.xcodeproj \
+            -scheme EQApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/EQAppDerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="$RUNNER_TEMP/EQAppDerivedData/Build/Products/Release-iphoneos/EQApp.app"
+          test -d "$APP_PATH"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          ditto "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/EQApp.app"
+          cd "$RUNNER_TEMP/ipa"
+          /usr/bin/zip -qry "$GITHUB_WORKSPACE/EQApp-v3.2-unsigned.ipa" Payload
+          test -s "$GITHUB_WORKSPACE/EQApp-v3.2-unsigned.ipa"
+          shasum -a 256 "$GITHUB_WORKSPACE/EQApp-v3.2-unsigned.ipa"
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EQApp-v3.2-unsigned-IPA
+          path: EQApp-v3.2-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
