@@ -10,6 +10,11 @@ on:
 permissions:
   contents: write
 
+# Keep only the newest requested build; older queued/running builds are cancelled.
+concurrency:
+  group: eqapp-unsigned-ipa-main
+  cancel-in-progress: true
+
 jobs:
   build-unsigned-ipa:
     runs-on: macos-15
@@ -24,6 +29,8 @@ jobs:
           shasum -a 256 EQApp-v3.2-Final-Rechecked-Source.zip
 
       - name: Install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
         run: brew install xcodegen
 
       - name: Extract source
