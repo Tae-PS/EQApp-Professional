@@ -5,9 +5,10 @@ on:
   push:
     paths:
       - "EQApp-v3.2-Final-Rechecked-Source.zip"
+      - ".github/workflows/unsigned-ipa.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-unsigned-ipa:
@@ -30,6 +31,19 @@ jobs:
           unzip -q EQApp-v3.2-Final-Rechecked-Source.zip -d source
           test -f source/EQApp-v3.2-Professional-Integrated/project.yml
           echo "SOURCE_DIR=$GITHUB_WORKSPACE/source/EQApp-v3.2-Professional-Integrated" >> "$GITHUB_ENV"
+
+      - name: Commit extracted source into main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p source
+          git add source/EQApp-v3.2-Professional-Integrated
+          if git diff --cached --quiet; then
+            echo "Extracted source is already committed."
+          else
+            git commit -m "Extract EQApp v3.2 source into repository"
+            git push origin HEAD:main
+          fi
 
       - name: Generate Xcode project
         working-directory: ${{ env.SOURCE_DIR }}
