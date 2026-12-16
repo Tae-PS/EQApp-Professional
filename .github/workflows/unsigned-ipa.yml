@@ -13,11 +13,11 @@ permissions:
 # Keep only the newest requested build; older queued/running builds are cancelled.
 concurrency:
   group: eqapp-unsigned-ipa-main
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-unsigned-ipa:
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 45
     steps:
       - name: Checkout source package
@@ -59,9 +59,9 @@ jobs:
       - name: Build unsigned iOS app
         working-directory: ${{ env.SOURCE_DIR }}
         run: |
-          xcodebuild -quiet \\
-            -jobs "$(sysctl -n hw.ncpu)" \\
-            -parallelizeTargets \\
+          xcodebuild -quiet \
+            -jobs "$(sysctl -n hw.ncpu)" \
+            -parallelizeTargets \
             -project EQApp.xcodeproj \
             -scheme EQApp \
             -configuration Release \
