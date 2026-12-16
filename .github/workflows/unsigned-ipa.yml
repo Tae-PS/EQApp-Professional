@@ -5,7 +5,6 @@ on:
   push:
     paths:
       - "EQApp-v3.2-Final-Rechecked-Source.zip"
-      - ".github/workflows/unsigned-ipa.yml"
 
 permissions:
   contents: read
