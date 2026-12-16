@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write
 
+# Fresh restart requested 2026-12-16: build the committed v3.2 source ZIP into an unsigned IPA.
 # Let GitHub queue each build normally; do not replace older pending builds.
 jobs:
   build-unsigned-ipa:
