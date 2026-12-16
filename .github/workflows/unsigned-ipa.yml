@@ -59,7 +59,9 @@ jobs:
       - name: Build unsigned iOS app
         working-directory: ${{ env.SOURCE_DIR }}
         run: |
-          xcodebuild \
+          xcodebuild -quiet \\
+            -jobs "$(sysctl -n hw.ncpu)" \\
+            -parallelizeTargets \\
             -project EQApp.xcodeproj \
             -scheme EQApp \
             -configuration Release \
