@@ -1,17 +1,13 @@
-name: EQApp - Unsigned IPA
+name: EQApp - Unsigned IPA (development branch only)
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "EQApp-v3.2-Final-Rechecked-Source.zip"
-      - ".github/workflows/unsigned-ipa.yml"
 
 permissions:
   contents: write
 
-# Fresh restart requested 2026-12-16: build the committed v3.2 source ZIP into an unsigned IPA.
-# Let GitHub queue each build normally; do not replace older pending builds.
+# Development safety: manual runs only. Never push extracted files to main from a build job.
+# This workflow still targets the v3.2 archive until a verified v3.7 source package is committed.
 jobs:
   build-unsigned-ipa:
     runs-on: macos-latest
@@ -35,19 +31,6 @@ jobs:
           unzip -q EQApp-v3.2-Final-Rechecked-Source.zip -d source
           test -f source/EQApp-v3.2-Professional-Integrated/project.yml
           echo "SOURCE_DIR=$GITHUB_WORKSPACE/source/EQApp-v3.2-Professional-Integrated" >> "$GITHUB_ENV"
-
-      - name: Commit extracted source into main
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p source
-          git add source/EQApp-v3.2-Professional-Integrated
-          if git diff --cached --quiet; then
-            echo "Extracted source is already committed."
-          else
-            git commit -m "Extract EQApp v3.2 source into repository"
-            git push origin HEAD:main
-          fi
 
       - name: Generate Xcode project
         working-directory: ${{ env.SOURCE_DIR }}
@@ -84,7 +67,7 @@ jobs:
       - name: Upload unsigned IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: EQApp-v3.2-unsigned-IPA
+          name: EQApp-development-unsigned-IPA
           path: EQApp-v3.2-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
